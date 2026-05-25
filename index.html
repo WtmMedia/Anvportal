@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#0f1117"/>
+<title>ANV Media LLC</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f1117;--bg2:#161b27;--bg3:#1e2536;--border:#2a3148;--text:#e8eaf0;--muted:#7b85a0;--accent:#4f8ef7;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--purple:#a855f7;--font:'Inter',system-ui,sans-serif;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#loading-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:12px}
+.loading-logo{font-size:22px;font-weight:700}.loading-logo span{color:var(--accent)}
+.loading-sub{color:var(--muted);font-size:13px}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#login-screen{display:none;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:36px 28px;width:100%;max-width:340px;text-align:center}
+.login-logo{font-size:22px;font-weight:700;margin-bottom:4px}.login-logo span{color:var(--accent)}
+.login-sub{color:var(--muted);font-size:12px;margin-bottom:28px}
+.login-card input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:12px 14px;font-size:16px;margin-bottom:12px;outline:none;-webkit-appearance:none}
+.login-card input:focus{border-color:var(--accent)}
+.lerr{color:var(--red);font-size:12px;margin-top:8px;min-height:16px}
+#app{display:none;min-height:100vh}
+.topbar{position:fixed;top:0;left:0;right:0;height:54px;background:var(--bg2);border-bottom:1px solid var(--border);z-index:300;display:flex;align-items:center;padding:0 16px;gap:12px}
+.topbar-menu{background:none;border:none;color:var(--text);font-size:24px;cursor:pointer;min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.topbar-logo{font-size:15px;font-weight:700;flex:1}.topbar-logo span{color:var(--accent)}
+.topbar-user{font-size:12px;color:var(--muted)}
+.topbar-signout{background:none;border:1px solid var(--border);color:var(--muted);border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer;min-height:34px}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:350}
+.sb-overlay.open{display:block}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:260px;background:var(--bg2);border-right:1px solid var(--border);z-index:400;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .25s ease;overflow-y:auto}
+.sidebar.open{transform:translateX(0)}
+.sb-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.sb-logo{font-size:16px;font-weight:700}.sb-logo span{color:var(--accent)}
+.sb-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;min-width:36px;min-height:36px;display:flex;align-items:center;justify-content:center}
+.sb-role{padding:12px 20px 6px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.sb-nav{flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:14px 20px;cursor:pointer;color:var(--muted);font-size:14px;border-left:3px solid transparent;min-height:52px}
+.nav-item.active{background:var(--bg3);color:var(--accent);border-left-color:var(--accent)}
+.sb-bottom{padding:16px 20px;border-top:1px solid var(--border)}
+.user-row{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.un{font-weight:600;font-size:13px}.ur{color:var(--muted);font-size:11px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);z-index:300;display:flex}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;cursor:pointer;color:var(--muted);font-size:10px;font-weight:500;min-height:56px;border:none;background:none}
+.bn-item.active{color:var(--accent)}.bn-icon{font-size:20px;line-height:1}
+.main{padding:70px 16px 80px;min-height:100vh}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:40px}
+.btn.sm{padding:8px 12px;font-size:12px;min-height:36px}
+.btn.xs{padding:5px 10px;font-size:11px;min-height:30px}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn.success{background:var(--green)}.btn.danger{background:var(--red)}
+.btn.amber{background:var(--amber);color:#000}.btn.purple{background:var(--purple)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ph{margin-bottom:16px}
+.ph-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pt{font-size:18px;font-weight:700}.ps{color:var(--muted);font-size:12px;margin-top:3px}
+.ph-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:13px}
+.kpi-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.kpi-val{font-size:20px;font-weight:700}
+.kpi.green .kpi-val{color:var(--green)}.kpi.red .kpi-val{color:var(--red)}
+.kpi.amber .kpi-val{color:var(--amber)}.kpi.purple .kpi-val{color:var(--purple)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:400px}
+th{text-align:left;padding:7px 8px;color:var(--muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:8px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.badge.green{background:rgba(34,197,94,.15);color:var(--green)}
+.badge.red{background:rgba(239,68,68,.15);color:var(--red)}
+.badge.amber{background:rgba(245,158,11,.15);color:var(--amber)}
+.badge.blue{background:rgba(79,142,247,.15);color:var(--accent)}
+.badge.purple{background:rgba(168,85,247,.15);color:var(--purple)}
+.badge.gray{background:rgba(123,133,160,.15);color:var(--muted)}
+.alert{border-radius:8px;padding:11px 13px;margin-bottom:11px;font-size:13px;display:flex;align-items:flex-start;gap:9px;line-height:1.4}
+.alert.critical{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);color:var(--red)}
+.alert.warning{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);color:var(--amber)}
+.alert.info{background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.3);color:var(--accent)}
+.alert.success-alert{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.issue-item{background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:8px;border-left:4px solid var(--border)}
+.issue-item.critical{border-left-color:var(--red)}.issue-item.high,.issue-item.warning{border-left-color:var(--amber)}
+.issue-item.resolved{border-left-color:var(--green)}.issue-item.payment{border-left-color:var(--purple)}
+.client-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.client-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:13px;cursor:pointer;position:relative}
+.client-card.frozen{opacity:.5}
+.cc-name{font-weight:700;font-size:13px;margin-bottom:2px;padding-right:50px}
+.cc-ref{font-size:10px;color:var(--muted);margin-bottom:8px}
+.cc-badge{position:absolute;top:10px;right:10px}
+.cc-stat{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
+.cc-actions{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.back-btn{display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer;font-size:13px;margin-bottom:14px;padding:8px 0;min-height:44px}
+.tabs{display:flex;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:14px;overflow-x:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;text-align:center;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;min-height:36px;display:flex;align-items:center;justify-content:center;border:none;background:none}
+.tab.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.form-row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg select,.fg textarea{background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:12px;font-size:16px;font-family:var(--font);outline:none;-webkit-appearance:none;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent)}
+.fg input[readonly]{opacity:.5;background:var(--bg)}
+select option{background:var(--bg3)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:18px 18px 0 0;padding:20px 18px 36px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.close-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:24px;min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.editable{cursor:pointer;border-bottom:1px dashed var(--border)}
+.edit-input{background:var(--bg3);border:1px solid var(--accent);border-radius:6px;color:var(--text);padding:4px 8px;font-size:inherit;font-family:var(--font);outline:none;width:110px}
+.text-red{color:var(--red)}.text-green{color:var(--green)}.text-amber{color:var(--amber)}
+.text-muted{color:var(--muted)}.text-sm{font-size:12px}.text-purple{color:var(--purple)}
+.save-ok{font-size:12px;color:var(--green);display:none}.save-ok.show{display:inline}
+canvas{max-width:100%;touch-action:none}
+.pbar-wrap{flex:1;min-width:40px;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.pbar{height:100%;background:var(--accent);border-radius:3px}
+.sync-bar{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:6px 16px;font-size:12px;color:var(--muted);z-index:600;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+.sync-bar.show{opacity:1}
+.sync-bar.error{color:var(--red);border-color:var(--red)}
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-logo">ANV <span>Media</span> LLC</div>
+  <div class="loading-sub" id="load-msg">Connecting to database...</div>
+  <div class="spinner"></div>
+</div>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">ANV <span>Media</span> LLC</div>
+    <div class="login-sub">Internal Operating Portal</div>
+    <input type="text" id="lu" placeholder="Username" autocomplete="off" autocorrect="off" autocapitalize="off"/>
+    <input type="password" id="lp" placeholder="Password"/>
+    <button class="btn" style="width:100%;margin-top:4px;font-size:16px;min-height:48px" onclick="doLogin()">Sign In</button>
+    <div class="lerr" id="lerr"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <button class="topbar-menu" onclick="openSidebar()">☰</button>
+    <div class="topbar-logo">ANV <span>Media</span></div>
+    <span class="topbar-user" id="tb-user"></span>
+    <button class="topbar-signout" onclick="logout()">Sign out</button>
+  </div>
+  <div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">ANV <span>Media</span></div>
+      <button class="sb-close" onclick="closeSidebar()">✕</button>
+    </div>
+    <div class="sb-role" id="sb-role-lbl"></div>
+    <div class="sb-nav" id="sb-nav"></div>
+    <div class="sb-bottom">
+      <div class="user-row">
+        <div class="av" id="sb-av"></div>
+        <div><div class="un" id="sb-nm"></div><div class="ur" id="sb-rl"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="main" id="mc"></div>
+  <div class="bottom-nav" id="bottom-nav"></div>
+</div>
+
+<div class="sync-bar" id="sync-bar"></div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="m-entry">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Content Entry <button class="close-btn" onclick="cm('m-entry')">✕</button></div>
+    <div class="form-row">
+      <div class="fg"><label>Date</label><input type="date" id="e-date"/></div>
+      <div class="fg"><label>Page</label><select id="e-page"></select></div>
+      <div class="fg"><label>Or Type New Page</label><input type="text" id="e-newpage" placeholder="New page name..."/></div>
+      <div class="fg"><label>Content Type</label>
+        <select id="e-type" onchange="ur()">
+          <option value="Post">Post ($2.50)</option>
+          <option value="Carousel">Carousel ($2.50)</option>
+          <option value="Reel">Reel ($4.00)</option>
+        </select>
+      </div>
+      <div class="fg"><label>Quantity</label><input type="number" id="e-qty" value="1" min="1" inputmode="numeric" onchange="ur()"/></div>
+      <div class="fg"><label>Rate</label><input type="text" id="e-rate" readonly/></div>
+      <div class="fg"><label>Total</label><input type="text" id="e-total" readonly/></div>
+      <div class="fg"><label>Notes</label><textarea id="e-notes" rows="2" style="resize:none"></textarea></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn" id="save-entry-btn" style="flex:1;min-height:48px" onclick="saveEntry()">💾 Save Entry</button>
+      <span class="save-ok" id="e-ok">✓ Saved!</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-issue">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Issue <button class="close-btn" onclick="cm('m-issue')">✕</button></div>
+    <div class="form-row">
+      <div class="fg"><label>Client</label><select id="i-client"></select></div>
+      <div class="fg"><label>Severity</label>
+        <select id="i-sev">
+          <option value="critical">🔴 Critical</option>
+          <option value="high">🟠 High Priority</option>
+          <option value="warning">🟡 Warning</option>
+          <option value="payment">🟣 Payment Delay</option>
+        </select>
+      </div>
+      <div class="fg"><label>Description</label><textarea id="i-desc" rows="3" style="resize:none"></textarea></div>
+    </div>
+    <button class="btn danger" id="save-issue-btn" style="width:100%;min-height:48px" onclick="saveIssue()">Submit Issue</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-pay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Record Payment <button class="close-btn" onclick="cm('m-pay')">✕</button></div>
+    <div class="form-row">
+      <div class="fg"><label>Client</label><select id="p-client"></select></div>
+      <div class="fg"><label>Date</label><input type="date" id="p-date"/></div>
+      <div class="fg"><label>Gross Amount ($)</label><input type="number" id="p-gross" step="0.01" inputmode="decimal" onchange="cf()"/></div>
+      <div class="fg"><label>Fee %</label><input type="number" id="p-fee" value="0" step="0.1" inputmode="decimal" onchange="cf()"/></div>
+      <div class="fg"><label>Net Received</label><input type="text" id="p-net" readonly/></div>
+      <div class="fg"><label>Notes / Method</label><input type="text" id="p-notes" placeholder="Wise, PayPal..."/></div>
+    </div>
+    <button class="btn success" id="save-pay-btn" style="width:100%;min-height:48px" onclick="savePayment()">Record Payment</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-client">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="m-client-title">Add Client <button class="close-btn" onclick="cm('m-client')">✕</button></div>
+    <input type="hidden" id="mc-editing"/>
+    <div class="form-row">
+      <div class="fg"><label>Client Name</label><input type="text" id="mc-name"/></div>
+      <div class="fg"><label>Login Username</label><input type="text" id="mc-user" autocapitalize="off"/></div>
+      <div class="fg"><label>Password</label><input type="text" id="mc-pass"/></div>
+      <div class="fg"><label>Status</label>
+        <select id="mc-status">
+          <option value="active">Active</option><option value="inactive">Inactive</option>
+          <option value="frozen">Frozen</option><option value="paused">Paused</option>
+        </select>
+      </div>
+      <div class="fg"><label>Referred By</label>
+        <select id="mc-ref"><option value="">None</option><option value="Michael">Michael</option></select>
+      </div>
+      <div class="fg"><label>Package / Notes</label><input type="text" id="mc-pkg"/></div>
+      <div class="fg"><label>Pages (comma separated)</label><input type="text" id="mc-pages" placeholder="Page1, Page2..."/></div>
+    </div>
+    <button class="btn" id="save-client-btn" style="width:100%;min-height:48px" onclick="saveClient()">Save Client</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-user">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="m-user-title">Add User <button class="close-btn" onclick="cm('m-user')">✕</button></div>
+    <input type="hidden" id="mu-editing"/>
+    <div class="form-row">
+      <div class="fg"><label>Full Name</label><input type="text" id="mu-name"/></div>
+      <div class="fg"><label>Username</label><input type="text" id="mu-user" autocapitalize="off"/></div>
+      <div class="fg"><label>Password</label><input type="text" id="mu-pass"/></div>
+      <div class="fg"><label>Role</label>
+        <select id="mu-role">
+          <option value="team">Team</option><option value="partner">Partner</option>
+          <option value="owner">Owner</option><option value="client">Client</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" id="save-user-btn" style="width:100%;min-height:48px" onclick="saveUser()">Save User</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ════════════════════════════════
+// SUPABASE CONFIG
+// ════════════════════════════════
+const SUPA_URL = 'https://enacfasoegtcrfcoqbzr.supabase.co';
+const SUPA_KEY = 'sb_publishable_LdQycY0LgehketIZtjMU7A_lVrbpMQC';
+
+async function dbGet(key) {
+  const r = await fetch(`${SUPA_URL}/rest/v1/anv_data?key=eq.${encodeURIComponent(key)}&select=value`, {
+    headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}` }
+  });
+  const d = await r.json();
+  return d && d.length ? JSON.parse(d[0].value) : null;
+}
+
+async function dbSet(key, value) {
+  await fetch(`${SUPA_URL}/rest/v1/anv_data`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPA_KEY,
+      'Authorization': `Bearer ${SUPA_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'resolution=merge-duplicates'
+    },
+    body: JSON.stringify({ key, value: JSON.stringify(value), updated_at: new Date().toISOString() })
+  });
+}
+
+// ════════════════════════════════
+// SEED DATA
+// ════════════════════════════════
+const SEED_USERS = [
+  {u:'aakash',p:'anv2026',role:'owner',name:'Aakash',init:'A'},
+  {u:'vandit',p:'anv2026',role:'owner',name:'Vandit Duggal',init:'V'},
+  {u:'komal',p:'komal123',role:'team',name:'Komal',init:'K'},
+  {u:'michael',p:'Michael0000',role:'partner',name:'Michael',init:'M'},
+  {u:'8vance',p:'vance123',role:'client',name:'8 Vance',init:'8V'},
+  {u:'jad',p:'jad123',role:'client',name:'Jad',init:'J'},
+  {u:'alyn',p:'alyn123',role:'client',name:'Alyn',init:'AL'},
+];
+const SEED_CLIENTS = [
+  {id:'8vance',name:'8 Vance',status:'active',ref:'Michael',pkg:'',pages:['Bizarretruths','Keanureaves','Businessinstantly','ntw','republicannewswave','usaconservativenews','theplaceforpolitics','How Things Works','Men Saving','Feel Goods Daily','Business Equity','Retrievers','Vawtez','Psychological page','Science page']},
+  {id:'mikael',name:'Mikael',status:'inactive',ref:'Michael',pkg:'',pages:['aitechfield','artificialinteligencetrickss','futuretechnews.ai','mrlearning.ai','theainewsfield','theainewsgroup','timetolearn.ai','uncoveringaitech','uncoveringrobotics']},
+  {id:'enzo',name:'Enzo',status:'inactive',ref:'Michael',pkg:'',pages:['Enzo Page']},
+  {id:'anthony',name:'Anthony',status:'inactive',ref:'Michael',pkg:'',pages:['Anthony Page']},
+  {id:'ies',name:'Invest Earn Save',status:'inactive',ref:'Michael',pkg:'',pages:['IES Page']},
+  {id:'justin',name:'Justin',status:'active',ref:'',pkg:'$500/mo',pages:['Justin Page']},
+  {id:'jad',name:'Jad',status:'active',ref:'Michael',pkg:'$400 advance',pages:['Jad Page']},
+  {id:'alyn',name:'Alyn',status:'active',ref:'',pkg:'15 carousels $250',pages:['Alyn Page']},
+];
+const SEED_PAYMENTS = [
+  {id:1,client:'8 Vance',date:'2026-02-14',gross:125,fee:0,net:125,notes:'First payment',contentCount:null},
+  {id:2,client:'8 Vance',date:'2026-04-17',gross:1330,fee:0,net:1330,notes:'April payment',contentCount:null},
+  {id:3,client:'8 Vance',date:'2026-05-16',gross:1843,fee:0,net:1843,notes:'May payment',contentCount:null},
+  {id:4,client:'Enzo',date:'2026-02-25',gross:65,fee:0,net:65,notes:'Full payment',contentCount:26},
+  {id:5,client:'Anthony',date:'2026-03-01',gross:165,fee:3.77,net:158.89,notes:'After fees',contentCount:66},
+  {id:6,client:'Justin',date:'2026-04-01',gross:500,fee:6,net:494,notes:'April advance',contentCount:null},
+  {id:7,client:'Jad',date:'2026-04-20',gross:400,fee:18,net:382,notes:'Advance',contentCount:null},
+];
+const SEED_ISSUES = [
+  {id:1,client:'Mikael',sev:'critical',desc:'CRITICAL — $0 received. 1,165 contents delivered. $2,912.50 outstanding.',date:'2026-05-01',resolved:false},
+  {id:2,client:'Invest Earn Save',sev:'payment',desc:'$127.50 unpaid. Michael promised $85 settlement to ANV.',date:'2026-04-15',resolved:false},
+  {id:3,client:'8 Vance',sev:'warning',desc:'Remaining balance unpaid after $1,455 received.',date:'2026-05-01',resolved:false},
+];
+
+const NEW_VANCE_MAY = [
+  {date:'2026-05-15',page:'Business Equity',qty:4,total:10},
+  {date:'2026-05-15',page:'Retrievers',qty:14,total:35},
+  {date:'2026-05-15',page:'Men Saving',qty:1,total:2.5},
+  {date:'2026-05-15',page:'Vawtez',qty:4,total:10},
+  {date:'2026-05-16',page:'Bizarretruths',qty:6,total:15},
+  {date:'2026-05-16',page:'Keanureaves',qty:3,total:7.5},
+  {date:'2026-05-16',page:'theplaceforpolitics',qty:12,total:30},
+  {date:'2026-05-16',page:'Business Equity',qty:6,total:15},
+  {date:'2026-05-16',page:'Men Saving',qty:6,total:15},
+  {date:'2026-05-16',page:'Vawtez',qty:6,total:15},
+  {date:'2026-05-18',page:'Psychological page',qty:6,total:15},
+  {date:'2026-05-18',page:'Science page',qty:2,total:5},
+  {date:'2026-05-19',page:'Bizarretruths',qty:2,total:5},
+  {date:'2026-05-19',page:'Keanureaves',qty:4,total:10},
+  {date:'2026-05-19',page:'Psychological page',qty:4,total:10},
+  {date:'2026-05-19',page:'Science page',qty:8,total:20},
+  {date:'2026-05-19',page:'Business Equity',qty:2,total:5},
+  {date:'2026-05-19',page:'Retrievers',qty:2,total:5},
+  {date:'2026-05-19',page:'Men Saving',qty:2,total:5},
+  {date:'2026-05-19',page:'Vawtez',qty:2,total:5},
+  {date:'2026-05-20',page:'Bizarretruths',qty:7,total:17.5},
+  {date:'2026-05-20',page:'Keanureaves',qty:4,total:10},
+  {date:'2026-05-20',page:'Business Equity',qty:4,total:10},
+  {date:'2026-05-20',page:'Retrievers',qty:2,total:5},
+  {date:'2026-05-20',page:'Men Saving',qty:5,total:12.5},
+  {date:'2026-05-20',page:'Vawtez',qty:4,total:10},
+  {date:'2026-05-21',page:'Psychological page',qty:4,total:10},
+  {date:'2026-05-21',page:'Science page',qty:4,total:10},
+  {date:'2026-05-21',page:'Retrievers',qty:13,total:32.5},
+  {date:'2026-05-23',page:'Keanureaves',qty:4,total:10},
+  {date:'2026-05-23',page:'Psychological page',qty:6,total:15},
+  {date:'2026-05-23',page:'Science page',qty:6,total:15},
+];
+
+// ════════════════════════════════
+// STATE
+// ════════════════════════════════
+let USERS=[], CLIENTS=[], PAYMENTS=[], ISSUES=[], DELIVERIES=[];
+let nextId = 80000;
+let CU = null, activePage = 'home', activeClientId = null, activeCharts = {};
+
+// ════════════════════════════════
+// INIT — load from Supabase, seed if first time
+// ════════════════════════════════
+async function init() {
+  setLoad('Connecting to database...');
+  try {
+    const [u, c, p, i, d, nid] = await Promise.all([
+      dbGet('users'), dbGet('clients'), dbGet('payments'),
+      dbGet('issues'), dbGet('deliveries'), dbGet('nextid')
+    ]);
+    const isFirst = !u;
+    USERS      = u   || [...SEED_USERS];
+    CLIENTS    = c   || [...SEED_CLIENTS];
+    PAYMENTS   = p   || [...SEED_PAYMENTS];
+    ISSUES     = i   || [...SEED_ISSUES];
+    DELIVERIES = d   || buildAllDeliveries();
+    nextId     = nid || 80000;
+    if (isFirst) {
+      setLoad('Setting up your database...');
+      await saveAll();
+    }
+    setLoad('Ready!');
+    setTimeout(showLogin, 400);
+  } catch(e) {
+    setLoad('⚠ Database error. Check your Supabase setup.');
+    console.error(e);
+  }
+}
+
+function setLoad(msg) { document.getElementById('load-msg').textContent = msg; }
+
+function showLogin() {
+  document.getElementById('loading-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+// ════════════════════════════════
+// SAVE — writes all tables to Supabase
+// ════════════════════════════════
+async function saveAll() {
+  showSync('Saving...', false);
+  try {
+    await Promise.all([
+      dbSet('users', USERS),
+      dbSet('clients', CLIENTS),
+      dbSet('payments', PAYMENTS),
+      dbSet('issues', ISSUES),
+      dbSet('deliveries', DELIVERIES),
+      dbSet('nextid', nextId),
+    ]);
+    showSync('✓ Saved to cloud', false);
+  } catch(e) {
+    showSync('⚠ Save failed — check connection', true);
+    console.error(e);
+  }
+}
+
+function showSync(msg, isErr) {
+  const bar = document.getElementById('sync-bar');
+  bar.textContent = msg;
+  bar.classList.toggle('error', isErr);
+  bar.classList.add('show');
+  clearTimeout(bar._t);
+  bar._t = setTimeout(() => bar.classList.remove('show'), 2500);
+}
+
+function setBtnLoading(id, loading, label) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.textContent = loading ? '⏳ Saving...' : label;
+}
+
+// ════════════════════════════════
+// DATA BUILDERS (seed only)
+// ════════════════════════════════
+function pd(s){const p=s.split('/');const d=new Date(p[2],p[0]-1,p[1]);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+
+function buildAllDeliveries() {
+  const base = [...parseVance(), ...parseMikael(),
+    {id:50001,date:'2026-02-10',client:'Enzo',page:'Enzo Page',type:'Post',qty:26,rate:2.5,total:65,by:'Komal',notes:''},
+    {id:50002,date:'2026-01-15',client:'Anthony',page:'Anthony Page',type:'Post',qty:40,rate:2.5,total:100,by:'Komal',notes:''},
+    {id:50003,date:'2026-02-01',client:'Anthony',page:'Anthony Page',type:'Carousel',qty:26,rate:2.5,total:65,by:'Komal',notes:''},
+    {id:50004,date:'2026-02-20',client:'Invest Earn Save',page:'IES Page',type:'Post',qty:51,rate:2.5,total:127.5,by:'Komal',notes:''},
+    {id:50005,date:'2026-04-01',client:'Justin',page:'Justin Page',type:'Post',qty:20,rate:2.5,total:50,by:'Komal',notes:''},
+    {id:50006,date:'2026-04-22',client:'Jad',page:'Jad Page',type:'Reel',qty:1,rate:4,total:4,by:'Komal',notes:''},
+    {id:50007,date:'2026-04-24',client:'Jad',page:'Jad Page',type:'Post',qty:1,rate:2.5,total:2.5,by:'Komal',notes:''},
+    {id:50008,date:'2026-04-27',client:'Alyn',page:'Alyn Page',type:'Carousel',qty:1,rate:2.5,total:2.5,by:'Komal',notes:''},
+    {id:50009,date:'2026-04-28',client:'Alyn',page:'Alyn Page',type:'Carousel',qty:1,rate:2.5,total:2.5,by:'Komal',notes:''},
+    {id:50010,date:'2026-04-29',client:'Alyn',page:'Alyn Page',type:'Carousel',qty:1,rate:2.5,total:2.5,by:'Komal',notes:''},
+    {id:50011,date:'2026-04-30',client:'Alyn',page:'Alyn Page',type:'Carousel',qty:1,rate:2.5,total:2.5,by:'Komal',notes:''},
+    {id:50012,date:'2026-05-02',client:'Alyn',page:'Alyn Page',type:'Carousel',qty:1,rate:2.5,total:2.5,by:'Komal',notes:''},
+  ];
+  NEW_VANCE_MAY.forEach((e,i) => base.push({id:75000+i,date:e.date,client:'8 Vance',page:e.page,type:'Post',qty:e.qty,rate:2.5,total:e.total,by:'Komal',notes:''}));
+  return base;
+}
+
+function parseVance(){
+  const lines=`1/18/2026\tBizarretruths\t4\t2.5\t10\n1/21/2026\tBizarretruths\t2\t2.5\t5\n1/23/2026\tBizarretruths\t2\t2.5\t5\n1/24/2026\tKeanureaves\t2\t2.5\t5\n1/24/2026\tBizarretruths\t3\t2.5\t7.5\n1/25/2026\tBizarretruths\t2\t2.5\t5\n1/26/2026\tBizarretruths\t2\t2.5\t5\n1/26/2026\tKeanureaves\t2\t2.5\t5\n1/27/2026\tBizarretruths\t2\t2.5\t5\n1/28/2026\tBizarretruths\t3\t2.5\t7.5\n1/29/2026\tBizarretruths\t3\t2.5\t7.5\n1/30/2026\tBizarretruths\t2\t2.5\t5\n2/1/2026\tBizarretruths\t4\t2.5\t10\n2/2/2026\tBizarretruths\t2\t2.5\t5\n2/3/2026\tBizarretruths\t2\t2.5\t5\n2/6/2026\tBizarretruths\t3\t2.5\t7.5\n2/9/2026\tBizarretruths\t4\t2.5\t10\n2/12/2026\tBizarretruths\t6\t2.5\t15\n2/14/2026\tBizarretruths\t5\t2.5\t12.5\n2/17/2026\tBizarretruths\t4\t2.5\t10\n2/18/2026\tBusinessinstantly\t2\t2.5\t5\n2/20/2026\tBizarretruths\t4\t2.5\t10\n2/21/2026\tBizarretruths\t2\t2.5\t5\n2/21/2026\tBusinessinstantly\t2\t2.5\t5\n2/22/2026\tBizarretruths\t2\t2.5\t5\n2/23/2026\tBizarretruths\t2\t2.5\t5\n2/24/2026\tBizarretruths\t2\t2.5\t5\n2/24/2026\tBusinessinstantly\t2\t2.5\t5\n2/25/2026\tBizarretruths\t4\t2.5\t10\n2/25/2026\tBusinessinstantly\t4\t2.5\t10\n2/27/2026\tBizarretruths\t4\t2.5\t10\n2/27/2026\tBusinessinstantly\t4\t2.5\t10\n2/28/2026\tBizarretruths\t4\t2.5\t10\n2/28/2026\tBusinessinstantly\t4\t2.5\t10\n2/28/2026\tntw\t4\t4\t16\n3/2/2026\tBusinessinstantly\t11\t2.5\t27.5\n3/2/2026\tBizarretruths\t13\t2.5\t32.5\n3/2/2026\tntw\t2\t4\t8\n3/3/2026\tntw\t2\t4\t8\n3/4/2026\tntw\t2\t4\t8\n3/5/2026\tBizarretruths\t8\t2.5\t20\n3/5/2026\tBusinessinstantly\t8\t2.5\t20\n3/6/2026\tntw\t4\t4\t16\n3/7/2026\tntw\t1\t4\t4\n3/8/2026\tntw\t1\t4\t4\n3/9/2026\tBizarretruths\t3\t2.5\t7.5\n3/9/2026\tBusinessinstantly\t3\t2.5\t7.5\n3/9/2026\tntw\t2\t4\t8\n3/10/2026\tntw\t2\t4\t8\n3/11/2026\tntw\t2\t4\t8\n3/12/2026\tntw\t2\t4\t8\n3/13/2026\tBizarretruths\t6\t2.5\t15\n3/13/2026\tBusinessinstantly\t6\t2.5\t15\n3/14/2026\tntw\t2\t4\t8\n3/15/2026\tntw\t2\t4\t8\n3/17/2026\tntw\t2\t4\t8\n3/18/2026\tBizarretruths\t4\t2.5\t10\n3/18/2026\tBusinessinstantly\t4\t2.5\t10\n3/18/2026\tntw\t2\t4\t8\n3/18/2026\trepublicannewswave\t4\t2.5\t10\n3/18/2026\tusaconservativenews\t4\t2.5\t10\n3/19/2026\tBizarretruths\t4\t2.5\t10\n3/19/2026\tBusinessinstantly\t4\t2.5\t10\n3/19/2026\tntw\t2\t4\t8\n3/20/2026\tntw\t2\t4\t8\n3/20/2026\trepublicannewswave\t4\t2.5\t10\n3/20/2026\tusaconservativenews\t3\t2.5\t7.5\n3/21/2026\tBizarretruths\t4\t2.5\t10\n3/21/2026\tBusinessinstantly\t4\t2.5\t10\n3/21/2026\tntw\t2\t4\t8\n3/22/2026\tntw\t1\t4\t4\n3/23/2026\tBizarretruths\t3\t2.5\t7.5\n3/23/2026\tBusinessinstantly\t4\t2.5\t10\n3/23/2026\tntw\t2\t4\t8\n3/23/2026\trepublicannewswave\t4\t2.5\t10\n3/23/2026\ttheplaceforpolitics\t4\t2.5\t10\n3/23/2026\tusaconservativenews\t4\t2.5\t10\n3/24/2026\trepublicannewswave\t4\t2.5\t10\n3/24/2026\ttheplaceforpolitics\t4\t2.5\t10\n3/24/2026\tusaconservativenews\t3\t2.5\t7.5\n3/25/2026\tBizarretruths\t7\t2.5\t17.5\n3/25/2026\tBusinessinstantly\t5\t2.5\t12.5\n3/26/2026\tntw\t2\t4\t8\n3/26/2026\trepublicannewswave\t4\t2.5\t10\n3/26/2026\ttheplaceforpolitics\t4\t2.5\t10\n3/26/2026\tusaconservativenews\t4\t2.5\t10\n3/28/2026\tBizarretruths\t4\t2.5\t10\n3/28/2026\tBusinessinstantly\t4\t2.5\t10\n3/28/2026\tntw\t2\t4\t8\n3/28/2026\trepublicannewswave\t4\t2.5\t10\n3/28/2026\ttheplaceforpolitics\t4\t2.5\t10\n3/28/2026\tusaconservativenews\t4\t2.5\t10\n3/29/2026\tntw\t2\t4\t8\n3/30/2026\tBizarretruths\t3\t2.5\t7.5\n3/30/2026\tBusinessinstantly\t2\t2.5\t5\n3/30/2026\trepublicannewswave\t4\t2.5\t10\n3/30/2026\ttheplaceforpolitics\t4\t2.5\t10\n3/30/2026\tusaconservativenews\t4\t2.5\t10\n3/31/2026\tntw\t2\t4\t8\n4/1/2026\tBizarretruths\t5\t2.5\t12.5\n4/1/2026\tBusinessinstantly\t6\t2.5\t15\n4/1/2026\trepublicannewswave\t4\t2.5\t10\n4/1/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/1/2026\tusaconservativenews\t4\t2.5\t10\n4/2/2026\tntw\t2\t4\t8\n4/3/2026\tBizarretruths\t4\t2.5\t10\n4/3/2026\tBusinessinstantly\t4\t2.5\t10\n4/3/2026\tntw\t1\t4\t4\n4/3/2026\trepublicannewswave\t4\t2.5\t10\n4/3/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/3/2026\tusaconservativenews\t4\t2.5\t10\n4/4/2026\tntw\t2\t4\t8\n4/6/2026\tntw\t2\t4\t8\n4/6/2026\tBizarretruths\t8\t2.5\t20\n4/6/2026\tBusinessinstantly\t9\t2.5\t22.5\n4/6/2026\trepublicannewswave\t5\t2.5\t12.5\n4/6/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/6/2026\tusaconservativenews\t5\t2.5\t12.5\n4/8/2026\tntw\t2\t4\t8\n4/8/2026\trepublicannewswave\t4\t2.5\t10\n4/8/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/8/2026\tusaconservativenews\t4\t2.5\t10\n4/9/2026\tBizarretruths\t6\t2.5\t15\n4/9/2026\tBusinessinstantly\t5\t2.5\t12.5\n4/9/2026\tntw\t2\t4\t8\n4/10/2026\tntw\t2\t4\t8\n4/10/2026\trepublicannewswave\t4\t2.5\t10\n4/10/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/10/2026\tusaconservativenews\t4\t2.5\t10\n4/11/2026\trepublicannewswave\t4\t2.5\t10\n4/11/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/11/2026\tusaconservativenews\t4\t2.5\t10\n4/13/2026\tBizarretruths\t8\t2.5\t20\n4/13/2026\tBusinessinstantly\t6\t2.5\t15\n4/13/2026\tntw\t2\t4\t8\n4/14/2026\tntw\t2\t4\t8\n4/13/2026\trepublicannewswave\t3\t2.5\t7.5\n4/13/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/13/2026\tusaconservativenews\t4\t2.5\t10\n4/15/2026\trepublicannewswave\t4\t2.5\t10\n4/15/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/15/2026\tusaconservativenews\t4\t2.5\t10\n4/16/2026\tBizarretruths\t6\t2.5\t15\n4/16/2026\tBusinessinstantly\t8\t2.5\t20\n4/16/2026\tntw\t2\t4\t8\n4/16/2026\trepublicannewswave\t4\t2.5\t10\n4/16/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/16/2026\tusaconservativenews\t4\t2.5\t10\n4/16/2026\tHow Things Works\t2\t2.5\t5\n4/16/2026\tMen Saving\t10\t2.5\t25\n4/16/2026\tFeel Goods Daily\t2\t2.5\t5\n4/17/2026\trepublicannewswave\t4\t2.5\t10\n4/17/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/17/2026\tusaconservativenews\t4\t2.5\t10\n4/17/2026\tBusiness Equity\t4\t2.5\t10\n4/17/2026\tRetrievers\t9\t2.5\t22.5\n4/17/2026\tHow Things Works\t4\t2.5\t10\n4/17/2026\tMen Saving\t8\t2.5\t20\n4/17/2026\tFeel Goods Daily\t6\t2.5\t15\n4/17/2026\tVawtez\t6\t2.5\t15\n4/18/2026\tntw\t2\t4\t8\n4/18/2026\tBusiness Equity\t4\t2.5\t10\n4/19/2026\tBizarretruths\t5\t2.5\t12.5\n4/19/2026\tBusinessinstantly\t7\t2.5\t17.5\n4/19/2026\trepublicannewswave\t4\t2.5\t10\n4/19/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/19/2026\tusaconservativenews\t4\t2.5\t10\n4/20/2026\tntw\t4\t4\t16\n4/20/2026\trepublicannewswave\t4\t2.5\t10\n4/20/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/20/2026\tusaconservativenews\t4\t2.5\t10\n4/20/2026\tBusiness Equity\t2\t2.5\t5\n4/20/2026\tHow Things Works\t2\t2.5\t5\n4/20/2026\tMen Saving\t2\t2.5\t5\n4/20/2026\tFeel Goods Daily\t2\t2.5\t5\n4/20/2026\tVawtez\t2\t2.5\t5\n4/21/2026\tntw\t1\t4\t4\n4/21/2026\tBusiness Equity\t2\t2.5\t5\n4/21/2026\tHow Things Works\t8\t2.5\t20\n4/21/2026\tMen Saving\t5\t2.5\t12.5\n4/21/2026\tFeel Goods Daily\t4\t2.5\t10\n4/21/2026\tVawtez\t5\t2.5\t12.5\n4/22/2026\tBizarretruths\t4\t2.5\t10\n4/22/2026\tBusinessinstantly\t6\t2.5\t15\n4/22/2026\tntw\t4\t4\t16\n4/22/2026\trepublicannewswave\t4\t2.5\t10\n4/22/2026\ttheplaceforpolitics\t5\t2.5\t12.5\n4/22/2026\tusaconservativenews\t4\t2.5\t10\n4/22/2026\tBusiness Equity\t1\t2.5\t2.5\n4/22/2026\tRetrievers\t13\t2.5\t32.5\n4/22/2026\tHow Things Works\t4\t2.5\t10\n4/22/2026\tMen Saving\t4\t2.5\t10\n4/22/2026\tFeel Goods Daily\t4\t2.5\t10\n4/22/2026\tVawtez\t4\t2.5\t10\n4/23/2026\tBizarretruths\t5\t2.5\t12.5\n4/23/2026\tKeanureaves\t4\t2.5\t10\n4/23/2026\trepublicannewswave\t2\t2.5\t5\n4/23/2026\ttheplaceforpolitics\t2\t2.5\t5\n4/23/2026\tusaconservativenews\t2\t2.5\t5\n4/23/2026\tBusiness Equity\t4\t2.5\t10\n4/23/2026\tRetrievers\t1\t2.5\t2.5\n4/23/2026\tMen Saving\t4\t2.5\t10\n4/24/2026\tBusinessinstantly\t5\t2.5\t12.5\n4/24/2026\tntw\t4\t4\t16\n4/24/2026\tHow Things Works\t3\t2.5\t7.5\n4/24/2026\tFeel Goods Daily\t4\t2.5\t10\n4/24/2026\tVawtez\t4\t2.5\t10\n4/25/2026\tBusiness Equity\t6\t2.5\t15\n4/27/2026\tBizarretruths\t9\t2.5\t22.5\n4/27/2026\tKeanureaves\t1\t2.5\t2.5\n4/27/2026\tBusinessinstantly\t10\t2.5\t25\n4/27/2026\trepublicannewswave\t4\t2.5\t10\n4/27/2026\ttheplaceforpolitics\t4\t2.5\t10\n4/27/2026\tusaconservativenews\t4\t2.5\t10\n4/27/2026\tBusiness Equity\t4\t2.5\t10\n4/27/2026\tRetrievers\t2\t2.5\t5\n4/27/2026\tHow Things Works\t5\t2.5\t12.5\n4/27/2026\tMen Saving\t2\t2.5\t5\n4/27/2026\tFeel Goods Daily\t2\t2.5\t5\n4/27/2026\tVawtez\t2\t2.5\t5\n4/28/2026\tRetrievers\t8\t2.5\t20\n4/28/2026\tHow Things Works\t8\t2.5\t20\n4/28/2026\tMen Saving\t7\t2.5\t17.5\n4/28/2026\tFeel Goods Daily\t8\t2.5\t20\n4/28/2026\tVawtez\t7\t2.5\t17.5\n4/29/2026\tntw\t2\t4\t8\n4/29/2026\trepublicannewswave\t4\t2.5\t10\n4/29/2026\ttheplaceforpolitics\t6\t2.5\t15\n4/29/2026\tusaconservativenews\t4\t2.5\t10\n4/29/2026\tBusiness Equity\t4\t2.5\t10\n4/29/2026\tRetrievers\t13\t2.5\t32.5\n4/29/2026\tHow Things Works\t9\t2.5\t22.5\n4/29/2026\tVawtez\t4\t2.5\t10\n4/30/2026\tKeanureaves\t5\t2.5\t12.5\n5/1/2026\tBusinessinstantly\t4\t2.5\t10\n5/1/2026\tntw\t2\t4\t8\n5/1/2026\ttheplaceforpolitics\t4\t2.5\t10\n5/1/2026\tusaconservativenews\t4\t2.5\t10\n5/1/2026\tBusiness Equity\t8\t2.5\t20\n5/1/2026\tHow Things Works\t4\t2.5\t10\n5/1/2026\tMen Saving\t8\t2.5\t20\n5/1/2026\tFeel Goods Daily\t3\t2.5\t7.5\n5/1/2026\tVawtez\t4\t2.5\t10\n5/2/2026\tBizarretruths\t10\t2.5\t25\n5/2/2026\trepublicannewswave\t4\t2.5\t10\n5/3/2026\tKeanureaves\t6\t2.5\t15\n5/3/2026\trepublicannewswave\t4\t2.5\t10\n5/3/2026\ttheplaceforpolitics\t4\t2.5\t10\n5/3/2026\tusaconservativenews\t4\t2.5\t10\n5/3/2026\tHow Things Works\t4\t2.5\t10\n5/3/2026\tFeel Goods Daily\t4\t2.5\t10\n5/3/2026\tVawtez\t4\t2.5\t10\n5/4/2026\tBizarretruths\t4\t2.5\t10\n5/4/2026\tBusinessinstantly\t5\t2.5\t12.5\n5/4/2026\trepublicannewswave\t4\t2.5\t10\n5/4/2026\ttheplaceforpolitics\t4\t2.5\t10\n5/4/2026\tusaconservativenews\t4\t2.5\t10\n5/4/2026\tBusiness Equity\t2\t2.5\t5\n5/4/2026\tMen Saving\t5\t2.5\t12.5\n5/4/2026\tFeel Goods Daily\t4\t2.5\t10\n5/4/2026\tVawtez\t2\t2.5\t5\n5/5/2026\tBusiness Equity\t2\t2.5\t5\n5/5/2026\tVawtez\t2\t2.5\t5\n5/6/2026\tBizarretruths\t4\t2.5\t10\n5/6/2026\tKeanureaves\t4\t2.5\t10\n5/6/2026\tBusinessinstantly\t4\t2.5\t10\n5/6/2026\trepublicannewswave\t4\t2.5\t10\n5/6/2026\ttheplaceforpolitics\t4\t2.5\t10\n5/6/2026\tusaconservativenews\t4\t2.5\t10\n5/6/2026\tBusiness Equity\t4\t2.5\t10\n5/6/2026\tMen Saving\t5\t2.5\t12.5\n5/6/2026\tFeel Goods Daily\t3\t2.5\t7.5\n5/6/2026\tVawtez\t4\t2.5\t10\n5/8/2026\tBizarretruths\t4\t2.5\t10\n5/8/2026\tKeanureaves\t4\t2.5\t10\n5/8/2026\trepublicannewswave\t4\t2.5\t10\n5/8/2026\ttheplaceforpolitics\t4\t2.5\t10\n5/8/2026\tusaconservativenews\t4\t2.5\t10\n5/8/2026\tBusiness Equity\t8\t2.5\t20\n5/8/2026\tRetrievers\t4\t2.5\t10\n5/8/2026\tMen Saving\t6\t2.5\t15\n5/8/2026\tFeel Goods Daily\t4\t2.5\t10\n5/8/2026\tVawtez\t4\t2.5\t10\n5/9/2026\tBizarretruths\t1\t2.5\t2.5\n5/9/2026\tKeanureaves\t4\t2.5\t10\n5/9/2026\trepublicannewswave\t4\t2.5\t10\n5/9/2026\ttheplaceforpolitics\t4\t2.5\t10\n5/9/2026\tusaconservativenews\t4\t2.5\t10\n5/9/2026\tRetrievers\t11\t2.5\t27.5\n5/9/2026\tFeel Goods Daily\t4\t2.5\t10\n5/9/2026\tVawtez\t4\t2.5\t10\n5/11/2026\tBizarretruths\t2\t2.5\t5\n5/11/2026\tKeanureaves\t12\t2.5\t30\n5/11/2026\trepublicannewswave\t4\t2.5\t10\n5/11/2026\ttheplaceforpolitics\t12\t2.5\t30\n5/11/2026\tusaconservativenews\t8\t2.5\t20\n5/11/2026\tBusiness Equity\t2\t2.5\t5\n5/11/2026\tMen Saving\t2\t2.5\t5\n5/11/2026\tVawtez\t2\t2.5\t5\n5/12/2026\tBizarretruths\t2\t2.5\t5\n5/12/2026\trepublicannewswave\t8\t2.5\t20\n5/12/2026\tusaconservativenews\t4\t2.5\t10\n5/12/2026\tBusiness Equity\t9\t2.5\t22.5\n5/12/2026\tMen Saving\t2\t2.5\t5\n5/12/2026\tVawtez\t2\t2.5\t5\n5/13/2026\tBizarretruths\t7\t2.5\t17.5\n5/13/2026\tMen Saving\t7\t2.5\t17.5\n5/13/2026\tVawtez\t7\t2.5\t17.5`;
+  return lines.trim().split('\n').map((l,i)=>{const p=l.split('\t');const r=parseFloat(p[3]);const q=parseInt(p[2]);if(!q)return null;return{id:i+1,date:pd(p[0].trim()),client:'8 Vance',page:p[1].trim(),type:r===4?'Reel':'Post',qty:q,rate:r,total:parseFloat(p[4]),by:'Komal',notes:''};}).filter(Boolean);
+}
+function parseMikael(){const full=['aitechfield','artificialinteligencetrickss','futuretechnews.ai','mrlearning.ai','theainewsfield','theainewsgroup','timetolearn.ai','uncoveringaitech','uncoveringrobotics'];const fq=[2,3,2,3,2,2,2,2,2];const red=['aitechfield','futuretechnews.ai','theainewsfield','theainewsgroup','timetolearn.ai','uncoveringaitech','uncoveringrobotics'];const rq=[2,2,2,2,2,2,2];const E=[];let id=10000;const push=(date,pages,qtys)=>pages.forEach((pg,i)=>E.push({id:id++,date,client:'Mikael',page:pg,type:'Post',qty:qtys[i],rate:2.5,total:qtys[i]*2.5,by:'Komal',notes:''}));for(let d=1;d<=15;d++)push(`2026-02-${String(d).padStart(2,'0')}`,full,fq);for(let d=23;d<=28;d++)push(`2026-02-${String(d).padStart(2,'0')}`,full,fq);for(let d=1;d<=20;d++)push(`2026-03-${String(d).padStart(2,'0')}`,full,fq);for(let d=21;d<=31;d++)push(`2026-03-${String(d).padStart(2,'0')}`,red,rq);for(let d=1;d<=13;d++)push(`2026-04-${String(d).padStart(2,'0')}`,red,rq);['aitechfield','futuretechnews.ai','theainewsfield','theainewsgroup','timetolearn.ai','uncoveringaitech','uncoveringrobotics','aitechfield','futuretechnews.ai'].forEach(pg=>E.push({id:id++,date:'2026-04-14',client:'Mikael',page:pg,type:'Post',qty:1,rate:2.5,total:2.5,by:'Komal',notes:''}));return E;}
+
+// ════════════════════════════════
+// HELPERS
+// ════════════════════════════════
+const cBilled=n=>DELIVERIES.filter(d=>d.client===n).reduce((a,d)=>a+d.total,0);
+const cPaid=n=>PAYMENTS.filter(p=>p.client===n).reduce((a,p)=>a+p.net,0);
+const cBal=n=>cBilled(n)-cPaid(n);
+const cPieces=n=>DELIVERIES.filter(d=>d.client===n).reduce((a,d)=>a+d.qty,0);
+const mShare=a=>+(a*0.3333).toFixed(2);
+const $=v=>'$'+parseFloat(v).toFixed(2);
+const $K=v=>v>=1000?'$'+(v/1000).toFixed(1)+'k':$(v);
+const today=()=>new Date().toISOString().split('T')[0];
+const sevBadge=s=>({critical:'🔴',high:'🟠',warning:'🟡',payment:'🟣',resolved:'🟢'}[s]||'⚪');
+const clientById=id=>CLIENTS.find(c=>c.id===id);
+const clientByName=n=>CLIENTS.find(c=>c.name===n);
+const slugify=s=>s.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+function getWkKey(ds){const d=new Date(ds),day=d.getDay(),m=new Date(d);m.setDate(d.getDate()-(day===0?6:day-1));return m.toISOString().split('T')[0];}
+function wkLabel(ds){const d=new Date(ds),day=d.getDay(),m=new Date(d);m.setDate(d.getDate()-(day===0?6:day-1));const s=new Date(m);s.setDate(m.getDate()+6);const f=dt=>dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});return`${f(m)}–${f(s)}`;}
+function statusBadge(s){const m={active:'green',inactive:'gray',frozen:'red',paused:'amber'};return`<span class="badge ${m[s]||'gray'}">${s}</span>`;}
+
+// ════════════════════════════════
+// AUTH
+// ════════════════════════════════
+function doLogin(){
+  const u=document.getElementById('lu').value.trim().toLowerCase();
+  const p=document.getElementById('lp').value;
+  const found=USERS.find(x=>x.u.toLowerCase()===u&&x.p.toLowerCase()===p.toLowerCase());
+  if(!found){document.getElementById('lerr').textContent='Invalid credentials.';return;}
+  if(found.role==='client'){const cl=CLIENTS.find(c=>c.name===found.name);if(cl&&cl.status==='frozen'){document.getElementById('lerr').textContent='❄️ Account frozen.';return;}}
+  CU=found;
+  document.getElementById('lerr').textContent='';
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('tb-user').textContent=CU.name;
+  buildNav();nav(defPage());
+}
+function logout(){CU=null;document.getElementById('app').style.display='none';document.getElementById('login-screen').style.display='flex';document.getElementById('lu').value='';document.getElementById('lp').value='';}
+document.getElementById('lu').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lp').focus();});
+document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+function defPage(){return{owner:'home',team:'clients-list',partner:'partner-home',client:'client-home'}[CU.role];}
+
+// ════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════
+const NAV_DEFS={
+  owner:[{l:'Home',p:'home',i:'🏠'},{l:'Clients',p:'clients-list',i:'👥'},{l:'Analytics',p:'analytics',i:'📊'},{l:'Payments',p:'payments',i:'💳'},{l:'Issues',p:'issues',i:'⚠️'},{l:'Credentials',p:'credentials',i:'🔐'}],
+  team:[{l:'Clients',p:'clients-list',i:'👥'},{l:'Issues',p:'issues',i:'⚠️'}],
+  partner:[{l:'Overview',p:'partner-home',i:'🏠'},{l:'My Clients',p:'partner-clients',i:'👥'},{l:'Issues',p:'issues',i:'⚠️'}],
+  client:[{l:'Dashboard',p:'client-home',i:'🏠'},{l:'Deliveries',p:'client-deliveries',i:'📦'},{l:'Weekly',p:'client-weekly',i:'📅'},{l:'Payments',p:'client-payments',i:'💳'},{l:'Issues',p:'issues',i:'⚠️'}],
+};
+function buildNav(){
+  document.getElementById('sb-av').textContent=CU.init;
+  document.getElementById('sb-nm').textContent=CU.name;
+  document.getElementById('sb-rl').textContent=CU.role.charAt(0).toUpperCase()+CU.role.slice(1);
+  document.getElementById('sb-role-lbl').textContent=CU.role.toUpperCase()+' PORTAL';
+  const items=NAV_DEFS[CU.role];
+  document.getElementById('sb-nav').innerHTML=items.map(n=>`<div class="nav-item" id="sn-${n.p}" onclick="nav('${n.p}');closeSidebar()">${n.i} ${n.l}</div>`).join('');
+  document.getElementById('bottom-nav').innerHTML=items.slice(0,5).map(n=>`<button class="bn-item" id="bn-${n.p}" onclick="nav('${n.p}')"><span class="bn-icon">${n.i}</span>${n.l}</button>`).join('');
+}
+function nav(page){activePage=page;activeClientId=null;document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));const sn=document.getElementById('sn-'+page);if(sn)sn.classList.add('active');document.querySelectorAll('.bn-item').forEach(el=>el.classList.remove('active'));const bn=document.getElementById('bn-'+page);if(bn)bn.classList.add('active');destroyCharts();renderPage(page);window.scrollTo(0,0);}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sb-overlay').classList.add('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-overlay').classList.remove('open');}
+function destroyCharts(){Object.values(activeCharts).forEach(c=>{try{c.destroy();}catch(e){}});activeCharts={};}
+
+// ════════════════════════════════
+// ROUTER
+// ════════════════════════════════
+function renderPage(p){
+  const mc=document.getElementById('mc');mc.innerHTML='';
+  if(p==='home')mc.innerHTML=renderHome();
+  else if(p==='clients-list')mc.innerHTML=renderClientsList();
+  else if(p==='analytics'){mc.innerHTML=renderAnalytics();setTimeout(initCharts,120);}
+  else if(p==='payments')mc.innerHTML=renderPayments();
+  else if(p==='issues')mc.innerHTML=renderIssues();
+  else if(p==='credentials')mc.innerHTML=renderCredentials();
+  else if(p==='partner-home')mc.innerHTML=renderPartnerHome();
+  else if(p==='partner-clients')mc.innerHTML=renderPartnerClients();
+  else if(p==='client-home')mc.innerHTML=renderMyHome();
+  else if(p==='client-deliveries')mc.innerHTML=renderMyDeliveries();
+  else if(p==='client-weekly')mc.innerHTML=renderMyWeekly();
+  else if(p==='client-payments')mc.innerHTML=renderMyPayments();
+}
+
+function renderPageStats(clientFilter,clientList){
+  let rows=DELIVERIES;
+  if(clientFilter)rows=rows.filter(d=>d.client===clientFilter);
+  else if(clientList)rows=rows.filter(d=>clientList.includes(d.client));
+  const map={};
+  rows.forEach(d=>{if(!map[d.page])map[d.page]={page:d.page,client:d.client,qty:0,val:0,posts:0,reels:0,carousels:0};map[d.page].qty+=d.qty;map[d.page].val+=d.total;if(d.type==='Reel')map[d.page].reels+=d.qty;else if(d.type==='Carousel')map[d.page].carousels+=d.qty;else map[d.page].posts+=d.qty;});
+  const sorted=Object.values(map).sort((a,b)=>b.qty-a.qty);
+  if(!sorted.length)return'<div class="text-muted text-sm">No data.</div>';
+  const max=sorted[0].qty;const showClient=!clientFilter;
+  return`<div class="tbl-wrap"><table><tr><th>Page</th>${showClient?'<th>Client</th>':''}<th>Total</th><th>Posts</th><th>Reels</th><th>Value</th></tr>
+  ${sorted.map(r=>`<tr><td><strong>${r.page}</strong><div class="pbar-wrap" style="margin-top:4px"><div class="pbar" style="width:${Math.round(r.qty/max*100)}%"></div></div></td>${showClient?`<td class="text-muted">${r.client}</td>`:''}<td><strong>${r.qty.toLocaleString()}</strong></td><td>${r.posts||'—'}</td><td>${r.reels||'—'}</td><td class="text-green">${$(r.val)}</td></tr>`).join('')}
+  <tr style="font-weight:700;background:rgba(255,255,255,.02)"><td>TOTAL</td>${showClient?'<td></td>':''}<td>${sorted.reduce((a,r)=>a+r.qty,0).toLocaleString()}</td><td>${sorted.reduce((a,r)=>a+r.posts,0)}</td><td>${sorted.reduce((a,r)=>a+r.reels,0)}</td><td class="text-green">${$(sorted.reduce((a,r)=>a+r.val,0))}</td></tr>
+  </table></div>`;
+}
+function buildWeeks(cf){let rows=cf?DELIVERIES.filter(d=>d.client===cf):DELIVERIES;const wm={};rows.forEach(d=>{const k=getWkKey(d.date);if(!wm[k])wm[k]={label:wkLabel(d.date),pages:{},qty:0,val:0};if(!wm[k].pages[d.page])wm[k].pages[d.page]={qty:0,val:0};wm[k].pages[d.page].qty+=d.qty;wm[k].pages[d.page].val+=d.total;wm[k].qty+=d.qty;wm[k].val+=d.total;});return Object.entries(wm).sort((a,b)=>a[0]>b[0]?-1:1);}
+
+// ════════════════════════════════
+// OWNER HOME
+// ════════════════════════════════
+function renderHome(){
+  const tb=DELIVERIES.reduce((a,d)=>a+d.total,0),tp=PAYMENTS.reduce((a,p)=>a+p.net,0);
+  const mOut=CLIENTS.filter(c=>c.ref==='Michael').reduce((a,c)=>a+Math.max(0,cBal(c.name)),0);
+  const crit=ISSUES.filter(i=>i.sev==='critical'&&!i.resolved);
+  const payI=ISSUES.filter(i=>i.sev==='payment'&&!i.resolved);
+  return`<div class="ph"><div class="ph-top"><div><div class="pt">🏠 Owner Dashboard</div><div class="ps">ANV Media LLC</div></div></div>
+  <div class="ph-actions"><button class="btn sm" onclick="nav('clients-list')">👥 Clients</button><button class="btn sm success" onclick="openPayFor('')">+ Payment</button><button class="btn sm danger" onclick="omIssue()">⚠ Issue</button></div></div>
+  <div class="alert success-alert">✅ <div><strong>8 Vance</strong> paid $1,843 on 16 May 2026. Total received: ${$(cPaid('8 Vance'))}. Outstanding: <strong>${$(Math.max(0,cBal('8 Vance')))}</strong></div></div>
+  ${crit.map(i=>`<div class="alert critical">🚨 <div><strong>${i.client}</strong> — ${i.desc}</div></div>`).join('')}
+  ${payI.map(i=>`<div class="alert warning">⚠️ <div><strong>${i.client}</strong> — ${i.desc}</div></div>`).join('')}
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Total Billed</div><div class="kpi-val">${$K(tb)}</div></div>
+    <div class="kpi green"><div class="kpi-label">Received</div><div class="kpi-val">${$K(tp)}</div></div>
+    <div class="kpi red"><div class="kpi-label">Outstanding</div><div class="kpi-val">${$K(tb-tp)}</div></div>
+    <div class="kpi purple"><div class="kpi-label">Michael Due</div><div class="kpi-val">${$K(mShare(mOut))}</div></div>
+    <div class="kpi amber"><div class="kpi-label">Active Clients</div><div class="kpi-val">${CLIENTS.filter(c=>c.status==='active').length}</div></div>
+    <div class="kpi"><div class="kpi-label">Total Pieces</div><div class="kpi-val">${DELIVERIES.reduce((a,d)=>a+d.qty,0).toLocaleString()}</div></div>
+  </div>
+  <div class="card"><div class="card-title">All Clients <button class="btn xs" onclick="nav('clients-list')">Manage →</button></div>
+  <div class="tbl-wrap"><table><tr><th>Client</th><th>Status</th><th>Billed</th><th>Balance</th></tr>
+  ${CLIENTS.map(c=>`<tr onclick="navClient('${c.id}')" style="cursor:pointer"><td><strong>${c.name}</strong></td><td>${statusBadge(c.status)}</td><td>${$K(cBilled(c.name))}</td><td class="${cBal(c.name)>0?'text-red':'text-green'}"><strong>${$(cBal(c.name))}</strong></td></tr>`).join('')}
+  </table></div></div>
+  <div class="card"><div class="card-title">📄 Page Totals — All Clients</div>${renderPageStats(null,null)}</div>
+  <div class="card"><div class="card-title">⚠️ Open Issues</div>
+  ${ISSUES.filter(i=>!i.resolved).map(i=>`<div class="issue-item ${i.sev}"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div>${sevBadge(i.sev)} <strong>${i.client}</strong></div><span class="text-muted text-sm">${i.date}</span></div><div style="margin-top:4px;font-size:13px">${i.desc}</div><button class="btn xs success" style="margin-top:8px" onclick="resolveIssue(${i.id})">✓ Resolve</button></div>`).join('')||'<div class="text-muted text-sm">No open issues.</div>'}
+  </div>`;
+}
+
+// ════════════════════════════════
+// CLIENTS LIST
+// ════════════════════════════════
+function renderClientsList(){
+  const isOwner=CU.role==='owner';
+  return`<div class="ph"><div class="ph-top"><div><div class="pt">👥 Clients</div><div class="ps">Tap a client to open</div></div></div>
+  ${isOwner?`<div class="ph-actions"><button class="btn sm" onclick="openAddClient()">+ Add Client</button></div>`:''}</div>
+  <div class="client-cards">
+  ${CLIENTS.map(c=>{const bal=cBal(c.name);return`<div class="client-card ${c.status==='frozen'?'frozen':''}" onclick="navClient('${c.id}')">
+    <div class="cc-badge">${statusBadge(c.status)}</div><div class="cc-name">${c.name}</div><div class="cc-ref">${c.ref?'via '+c.ref:'Direct'}</div>
+    <div class="cc-stat"><span class="text-muted">Billed</span><span>${$K(cBilled(c.name))}</span></div>
+    <div class="cc-stat"><span class="text-muted">Paid</span><span class="text-green">${$K(cPaid(c.name))}</span></div>
+    <div class="cc-stat"><span class="text-muted">Balance</span><span class="${bal>0?'text-red':'text-green'}">${$(bal)}</span></div>
+    <div class="cc-stat"><span class="text-muted">Pieces</span><span>${cPieces(c.name).toLocaleString()}</span></div>
+    ${isOwner?`<div class="cc-actions" onclick="event.stopPropagation()"><button class="btn xs ghost" onclick="openEditClient('${c.id}')">✏ Edit</button><button class="btn xs amber" onclick="toggleFreeze('${c.id}')">${c.status==='frozen'?'▶ Unfreeze':'❄'}</button><button class="btn xs danger" onclick="deleteClient('${c.id}')">🗑</button></div>`:''}
+  </div>`;}).join('')}</div>`;
+}
+
+// ════════════════════════════════
+// PER-CLIENT VIEW
+// ════════════════════════════════
+function navClient(cid){activeClientId=cid;destroyCharts();document.getElementById('mc').innerHTML=renderClientView(cid);window.scrollTo(0,0);}
+function renderClientView(cid){
+  const c=clientById(cid);if(!c)return'';
+  const isOwner=CU.role==='owner',isTeam=CU.role==='team';
+  const billed=cBilled(c.name),paid=cPaid(c.name),bal=cBal(c.name),pieces=cPieces(c.name);
+  const myDels=DELIVERIES.filter(d=>d.client===c.name).slice().reverse();
+  const myPays=PAYMENTS.filter(p=>p.client===c.name);
+  const wkData=buildWeeks(c.name);
+  const allPages=[...new Set(DELIVERIES.filter(d=>d.client===c.name).map(d=>d.page))].sort();
+  return`<div class="back-btn" onclick="nav('clients-list')">← Back to Clients</div>
+  <div class="ph"><div class="ph-top"><div><div class="pt">${c.name} ${statusBadge(c.status)}</div><div class="ps">${c.ref?'Ref: '+c.ref:'Direct'} ${c.pkg?'· '+c.pkg:''}</div></div></div>
+  <div class="ph-actions">
+    ${isOwner||isTeam?`<button class="btn sm" onclick="openEntryFor('${cid}')">+ Entry</button>`:''}
+    ${isOwner?`<button class="btn sm success" onclick="openPayFor('${c.name}')">+ Pay</button>`:''}
+    ${isOwner?`<button class="btn sm ghost" onclick="openEditClient('${cid}')">✏ Edit</button>`:''}
+    ${isOwner?`<button class="btn sm amber" onclick="toggleFreeze('${cid}')">${c.status==='frozen'?'Unfreeze':'❄'}</button>`:''}
+  </div></div>
+  ${c.name==='8 Vance'?`<div class="alert success-alert">✅ May payment of <strong>$1,843</strong> received 16 May. 32 new pieces added 15–23 May.</div>`:''}
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Billed</div><div class="kpi-val ${isOwner?'editable':''}" onclick="${isOwner?`editKpi(this,'billed','${cid}')`:''}">${$K(billed)}</div></div>
+    <div class="kpi green"><div class="kpi-label">Paid</div><div class="kpi-val ${isOwner?'editable':''}" onclick="${isOwner?`editKpi(this,'paid','${cid}')`:''}">${$K(paid)}</div></div>
+    <div class="kpi ${bal>0?'red':'green'}"><div class="kpi-label">Balance</div><div class="kpi-val">${$(bal)}</div></div>
+    <div class="kpi"><div class="kpi-label">Pieces</div><div class="kpi-val ${isOwner?'editable':''}" onclick="${isOwner?`editKpi(this,'pieces','${cid}')`:''}">${pieces.toLocaleString()}</div></div>
+  </div>
+  ${c.status==='frozen'?'<div class="alert critical">❄️ This account is frozen.</div>':''}
+  ${c.name==='Mikael'?'<div class="alert critical">🚨 CRITICAL — Never paid. Full $2,912.50 outstanding.</div>':''}
+  <div class="tabs" id="cv-tabs">
+    <button class="tab active" onclick="cvTab('cv-pages',this)">📄 Pages</button>
+    <button class="tab" onclick="cvTab('cv-del',this)">📦 Log</button>
+    <button class="tab" onclick="cvTab('cv-weekly',this)">📅 Weekly</button>
+    <button class="tab" onclick="cvTab('cv-pays',this)">💳 Payments</button>
+    ${isOwner?`<button class="tab" onclick="cvTab('cv-issues',this)">⚠️</button>`:''}
+  </div>
+  <div id="cv-pages"><div class="card"><div class="card-title">Content per Page</div>${renderPageStats(c.name,null)}</div></div>
+  <div id="cv-del" style="display:none"><div class="card"><div class="card-title">Delivery Log <span class="text-muted text-sm">${myDels.length} entries</span></div>
+  <div class="tbl-wrap"><table><tr><th>Date</th><th>Page</th><th>Type</th><th>Qty</th><th>Total</th></tr>
+  ${myDels.slice(0,150).map(d=>`<tr><td>${d.date}</td><td>${d.page}</td><td><span class="badge blue">${d.type}</span></td><td>${d.qty}</td><td class="text-green">${$(d.total)}</td></tr>`).join('')}
+  </table></div></div></div>
+  <div id="cv-weekly" style="display:none"><div class="card"><div class="card-title">Weekly Breakdown</div>
+  <div class="tbl-wrap"><table><tr><th>Week</th>${allPages.slice(0,6).map(p=>`<th>${p.substring(0,10)}</th>`).join('')}<th>Total</th><th>Value</th></tr>
+  ${wkData.slice(0,20).map(([k,w])=>`<tr><td style="white-space:nowrap;font-size:11px">${w.label}</td>${allPages.slice(0,6).map(p=>w.pages[p]?`<td><strong>${w.pages[p].qty}</strong></td>`:`<td class="text-muted">—</td>`).join('')}<td><strong>${w.qty}</strong></td><td class="text-green">${$(w.val)}</td></tr>`).join('')}
+  </table></div></div></div>
+  <div id="cv-pays" style="display:none">
+    <div class="kpi-grid"><div class="kpi green"><div class="kpi-label">Total Paid</div><div class="kpi-val">${$(paid)}</div></div><div class="kpi red"><div class="kpi-label">Outstanding</div><div class="kpi-val">${$(bal)}</div></div></div>
+    <div class="card"><div class="card-title">Payment History</div>
+    ${myPays.length?`<div class="tbl-wrap"><table><tr><th>Date</th><th>Gross</th><th>Net</th><th>Count</th>${c.ref==='Michael'?'<th>M.Share</th>':''}<th>Notes</th></tr>
+    ${myPays.map(p=>`<tr><td>${p.date}</td><td>${$(p.gross)}</td><td class="text-green"><strong>${$(p.net)}</strong></td><td>${p.contentCount||'—'}</td>${c.ref==='Michael'?`<td class="text-purple">${$(mShare(p.net))}</td>`:''}<td class="text-muted">${p.notes}</td></tr>`).join('')}
+    </table></div>`:'<div class="text-muted text-sm">No payments yet.</div>'}
+    </div>
+    ${isOwner?`<button class="btn sm success" onclick="openPayFor('${c.name}')">+ Record Payment</button>`:''}
+  </div>
+  ${isOwner?`<div id="cv-issues" style="display:none">
+    <div class="card">${ISSUES.filter(i=>i.client===c.name).map(i=>`<div class="issue-item ${i.resolved?'resolved':i.sev}"><div style="display:flex;justify-content:space-between"><span>${sevBadge(i.sev)} ${i.resolved?'<span class="badge green">Resolved</span>':''}</span><span class="text-muted text-sm">${i.date}</span></div><div style="margin-top:4px">${i.desc}</div>${!i.resolved?`<button class="btn xs success" style="margin-top:6px" onclick="resolveIssue(${i.id});navClient('${cid}')">✓ Resolve</button>`:''}</div>`).join('')||'<div class="text-muted text-sm">No issues.</div>'}</div>
+    <button class="btn sm danger" onclick="omIssueFor('${c.name}')">+ Add Issue</button>
+  </div>`:''}`;
+}
+function cvTab(id,el){['cv-pages','cv-del','cv-weekly','cv-pays','cv-issues'].forEach(x=>{const e=document.getElementById(x);if(e)e.style.display='none';});const t=document.getElementById(id);if(t)t.style.display='';document.querySelectorAll('#cv-tabs .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+
+// KPI EDITING
+function editKpi(el,field,cid){const c=clientById(cid);if(!c)return;let cur=field==='billed'?+cBilled(c.name).toFixed(2):field==='paid'?+cPaid(c.name).toFixed(2):cPieces(c.name);el.innerHTML=`<input class="edit-input" type="number" value="${cur}" inputmode="decimal" onblur="saveKpi(this,'${cid}','${field}')" onkeydown="if(event.key==='Enter')this.blur()" step="${field==='pieces'?1:0.01}"/>`;el.querySelector('input').focus();}
+async function saveKpi(input,cid,field){const c=clientById(cid);if(!c)return;const val=parseFloat(input.value);if(isNaN(val)){navClient(cid);return;}if(field==='billed'){const diff=val-cBilled(c.name);if(Math.abs(diff)>0.01)DELIVERIES.push({id:nextId++,date:today(),client:c.name,page:'Adjustment',type:'Post',qty:0,rate:0,total:diff,by:CU.name,notes:'Owner adj.'});}else if(field==='paid'){const diff=val-cPaid(c.name);if(Math.abs(diff)>0.01)PAYMENTS.push({id:nextId++,client:c.name,date:today(),gross:diff,fee:0,net:diff,notes:'Owner adj.',contentCount:null});}else if(field==='pieces'){const diff=Math.round(val-cPieces(c.name));if(Math.abs(diff)>0)DELIVERIES.push({id:nextId++,date:today(),client:c.name,page:'Adjustment',type:'Post',qty:diff,rate:2.5,total:diff*2.5,by:CU.name,notes:'Owner adj.'});}await saveAll();navClient(cid);}
+
+// CLIENT MGMT
+function openAddClient(){document.getElementById('mc-editing').value='';document.getElementById('m-client-title').innerHTML='Add New Client <button class="close-btn" onclick="cm(\'m-client\')">✕</button>';['mc-name','mc-user','mc-pass','mc-pkg','mc-pages'].forEach(id=>document.getElementById(id).value='');document.getElementById('mc-status').value='active';document.getElementById('mc-ref').value='';om('m-client');}
+function openEditClient(id){const c=clientById(id);if(!c)return;document.getElementById('mc-editing').value=id;document.getElementById('m-client-title').innerHTML=`Edit — ${c.name} <button class="close-btn" onclick="cm('m-client')">✕</button>`;document.getElementById('mc-name').value=c.name;document.getElementById('mc-status').value=c.status;document.getElementById('mc-ref').value=c.ref||'';document.getElementById('mc-pkg').value=c.pkg||'';document.getElementById('mc-pages').value=(c.pages||[]).join(', ');const u=USERS.find(x=>x.role==='client'&&x.name===c.name);document.getElementById('mc-user').value=u?u.u:'';document.getElementById('mc-pass').value=u?u.p:'';om('m-client');}
+async function saveClient(){
+  const editing=document.getElementById('mc-editing').value,name=document.getElementById('mc-name').value.trim(),username=document.getElementById('mc-user').value.trim().toLowerCase(),pass=document.getElementById('mc-pass').value.trim(),status=document.getElementById('mc-status').value,ref=document.getElementById('mc-ref').value,pkg=document.getElementById('mc-pkg').value.trim(),pages=document.getElementById('mc-pages').value.split(',').map(p=>p.trim()).filter(Boolean);
+  if(!name){alert('Name required');return;}
+  setBtnLoading('save-client-btn',true,'');
+  if(editing){const c=clientById(editing);const oldName=c.name;c.name=name;c.status=status;c.ref=ref;c.pkg=pkg;c.pages=pages;DELIVERIES.forEach(d=>{if(d.client===oldName)d.client=name;});PAYMENTS.forEach(p=>{if(p.client===oldName)p.client=name;});ISSUES.forEach(i=>{if(i.client===oldName)i.client=name;});const u=USERS.find(x=>x.role==='client'&&x.name===oldName);if(u){u.name=name;if(username)u.u=username;if(pass)u.p=pass;}else if(username&&pass)USERS.push({u:username,p:pass,role:'client',name,init:name.slice(0,2).toUpperCase()});}
+  else{const id=slugify(name)||('c'+nextId++);CLIENTS.push({id,name,status,ref,pkg,pages});if(username&&pass)USERS.push({u:username,p:pass,role:'client',name,init:name.slice(0,2).toUpperCase()});}
+  await saveAll();setBtnLoading('save-client-btn',false,'Save Client');cm('m-client');nav('clients-list');
+}
+async function toggleFreeze(id){const c=clientById(id);if(!c)return;c.status=c.status==='frozen'?'active':'frozen';await saveAll();if(activeClientId===id)navClient(id);else nav('clients-list');}
+async function deleteClient(id){if(!confirm('Delete this client?'))return;const c=clientById(id);if(!c)return;DELIVERIES=DELIVERIES.filter(d=>d.client!==c.name);PAYMENTS=PAYMENTS.filter(p=>p.client!==c.name);ISSUES=ISSUES.filter(i=>i.client!==c.name);USERS=USERS.filter(u=>!(u.role==='client'&&u.name===c.name));CLIENTS.splice(CLIENTS.indexOf(c),1);await saveAll();nav('clients-list');}
+
+// ENTRY MODAL
+function openEntryFor(cid){const c=clientById(cid);if(!c)return;document.getElementById('e-date').value=today();document.getElementById('e-page').innerHTML=(c.pages||[]).map(p=>`<option>${p}</option>`).join('');document.getElementById('e-newpage').value='';document.getElementById('e-qty').value=1;document.getElementById('e-notes').value='';document.getElementById('m-entry').dataset.cid=cid;ur();om('m-entry');}
+function ur(){const t=document.getElementById('e-type').value,q=parseInt(document.getElementById('e-qty').value)||1,r=t==='Reel'?4:2.5;document.getElementById('e-rate').value=$(r);document.getElementById('e-total').value=$(r*q);}
+async function saveEntry(){
+  const cid=document.getElementById('m-entry').dataset.cid;const c=clientById(cid);if(!c)return;
+  const date=document.getElementById('e-date').value,newPg=document.getElementById('e-newpage').value.trim(),page=newPg||document.getElementById('e-page').value,type=document.getElementById('e-type').value,qty=parseInt(document.getElementById('e-qty').value)||1,rate=type==='Reel'?4:2.5;
+  DELIVERIES.push({id:nextId++,date,client:c.name,page,type,qty,rate,total:rate*qty,by:CU.name,notes:document.getElementById('e-notes').value});
+  if(newPg&&!c.pages.includes(newPg))c.pages.push(newPg);
+  setBtnLoading('save-entry-btn',true,'');
+  await saveAll();
+  setBtnLoading('save-entry-btn',false,'💾 Save Entry');
+  const ok=document.getElementById('e-ok');ok.classList.add('show');setTimeout(()=>ok.classList.remove('show'),2000);
+  document.getElementById('e-qty').value=1;document.getElementById('e-notes').value='';document.getElementById('e-newpage').value='';ur();
+}
+
+// PAYMENT MODAL
+function openPayFor(clientName){document.getElementById('p-client').innerHTML=CLIENTS.map(c=>`<option ${c.name===clientName?'selected':''}>${c.name}</option>`).join('');document.getElementById('p-date').value=today();document.getElementById('p-gross').value='';document.getElementById('p-fee').value='0';document.getElementById('p-notes').value='';cf();om('m-pay');}
+function cf(){const g=parseFloat(document.getElementById('p-gross').value)||0,f=parseFloat(document.getElementById('p-fee').value)||0;document.getElementById('p-net').value=$(g-(g*f/100));}
+async function savePayment(){
+  const client=document.getElementById('p-client').value,date=document.getElementById('p-date').value,gross=parseFloat(document.getElementById('p-gross').value)||0,feePct=parseFloat(document.getElementById('p-fee').value)||0,fee=+(gross*feePct/100).toFixed(2),net=+(gross-fee).toFixed(2);
+  PAYMENTS.push({id:nextId++,client,date,gross,fee,net,notes:document.getElementById('p-notes').value,contentCount:cPieces(client)});
+  setBtnLoading('save-pay-btn',true,'');
+  await saveAll();
+  setBtnLoading('save-pay-btn',false,'Record Payment');
+  cm('m-pay');if(activeClientId)navClient(activeClientId);else nav('payments');
+}
+
+// ISSUES
+function omIssue(){document.getElementById('i-client').innerHTML=CLIENTS.map(c=>`<option>${c.name}</option>`).join('');document.getElementById('i-desc').value='';om('m-issue');}
+function omIssueFor(name){document.getElementById('i-client').innerHTML=CLIENTS.map(c=>`<option ${c.name===name?'selected':''}>${c.name}</option>`).join('');document.getElementById('i-desc').value='';om('m-issue');}
+async function saveIssue(){const desc=document.getElementById('i-desc').value.trim();if(!desc){alert('Describe the issue.');return;}ISSUES.push({id:nextId++,client:document.getElementById('i-client').value,sev:document.getElementById('i-sev').value,desc,date:today(),resolved:false});setBtnLoading('save-issue-btn',true,'');await saveAll();setBtnLoading('save-issue-btn',false,'Submit Issue');cm('m-issue');if(activeClientId)navClient(activeClientId);else nav('issues');}
+async function resolveIssue(id){const i=ISSUES.find(x=>x.id===id);if(i){i.resolved=true;i.sev='resolved';}await saveAll();if(activeClientId)navClient(activeClientId);else renderPage(activePage);}
+
+function renderIssues(){
+  const isOwner=CU.role==='owner';const mNames=CU.role==='partner'?CLIENTS.filter(c=>c.ref==='Michael').map(c=>c.name):null;const list=mNames?ISSUES.filter(i=>mNames.includes(i.client)):ISSUES;
+  return`<div class="ph"><div class="ph-top"><div class="pt">⚠️ Issues</div></div>${isOwner?`<div class="ph-actions"><button class="btn sm danger" onclick="omIssue()">+ Issue</button></div>`:''}</div>
+  <div class="kpi-grid"><div class="kpi red"><div class="kpi-label">Critical</div><div class="kpi-val">${list.filter(i=>i.sev==='critical'&&!i.resolved).length}</div></div><div class="kpi amber"><div class="kpi-label">High/Warning</div><div class="kpi-val">${list.filter(i=>(i.sev==='high'||i.sev==='warning')&&!i.resolved).length}</div></div><div class="kpi purple"><div class="kpi-label">Payment</div><div class="kpi-val">${list.filter(i=>i.sev==='payment'&&!i.resolved).length}</div></div><div class="kpi green"><div class="kpi-label">Resolved</div><div class="kpi-val">${list.filter(i=>i.resolved).length}</div></div></div>
+  <div class="card">${[...list].reverse().map(i=>`<div class="issue-item ${i.resolved?'resolved':i.sev}"><div style="display:flex;justify-content:space-between"><span>${sevBadge(i.sev)} <strong>${i.client}</strong> ${i.resolved?'<span class="badge green">Resolved</span>':''}</span><span class="text-muted text-sm">${i.date}</span></div><div style="margin-top:4px">${i.desc}</div>${isOwner&&!i.resolved?`<button class="btn xs success" style="margin-top:6px" onclick="resolveIssue(${i.id})">✓ Resolve</button>`:''}</div>`).join('')||'<div class="text-muted">No issues.</div>'}</div>`;
+}
+
+// PAYMENTS PAGE
+function renderPayments(){
+  const mPaid=PAYMENTS.filter(p=>{const c=clientByName(p.client);return c&&c.ref==='Michael';});
+  return`<div class="ph"><div class="ph-top"><div class="pt">💳 Payments</div></div><div class="ph-actions"><button class="btn sm success" onclick="openPayFor('')">+ Payment</button></div></div>
+  <div class="kpi-grid"><div class="kpi green"><div class="kpi-label">Received</div><div class="kpi-val">${$K(PAYMENTS.reduce((a,p)=>a+p.net,0))}</div></div><div class="kpi red"><div class="kpi-label">Outstanding</div><div class="kpi-val">${$K(DELIVERIES.reduce((a,d)=>a+d.total,0)-PAYMENTS.reduce((a,p)=>a+p.net,0))}</div></div><div class="kpi purple"><div class="kpi-label">Michael Earned</div><div class="kpi-val">${$(mPaid.reduce((a,p)=>a+mShare(p.net),0))}</div></div><div class="kpi amber"><div class="kpi-label">IES Settlement</div><div class="kpi-val">$85.00</div></div></div>
+  <div class="card"><div class="card-title">Payment Records</div><div class="tbl-wrap"><table><tr><th>Date</th><th>Client</th><th>Net</th><th>Count</th><th>M.Share</th><th>Notes</th></tr>
+  ${[...PAYMENTS].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{const c=clientByName(p.client);const im=c&&c.ref==='Michael';return`<tr><td>${p.date}</td><td><strong>${p.client}</strong></td><td class="text-green">${$(p.net)}</td><td>${p.contentCount||'—'}</td><td>${im?`<span class="badge purple">${$(mShare(p.net))}</span>`:'—'}</td><td class="text-muted">${p.notes}</td></tr>`;}).join('')}
+  </table></div></div>`;
+}
+
+// ANALYTICS
+function renderAnalytics(){
+  return`<div class="ph"><div class="ph-top"><div class="pt">📊 Analytics</div></div></div>
+  <div class="kpi-grid"><div class="kpi"><div class="kpi-label">Billed</div><div class="kpi-val">${$K(DELIVERIES.reduce((a,d)=>a+d.total,0))}</div></div><div class="kpi green"><div class="kpi-label">Received</div><div class="kpi-val">${$K(PAYMENTS.reduce((a,p)=>a+p.net,0))}</div></div><div class="kpi red"><div class="kpi-label">Outstanding</div><div class="kpi-val">${$K(DELIVERIES.reduce((a,d)=>a+d.total,0)-PAYMENTS.reduce((a,p)=>a+p.net,0))}</div></div><div class="kpi"><div class="kpi-label">Pieces</div><div class="kpi-val">${DELIVERIES.reduce((a,d)=>a+d.qty,0).toLocaleString()}</div></div></div>
+  <div class="card"><div class="card-title">Billed vs Paid</div><div style="position:relative;height:220px"><canvas id="ch-bp"></canvas></div></div>
+  <div class="card"><div class="card-title">Payment Status</div><div style="position:relative;height:220px"><canvas id="ch-st"></canvas></div></div>
+  <div class="card"><div class="card-title">Pieces by Client</div><div style="position:relative;height:220px"><canvas id="ch-pc"></canvas></div></div>`;
+}
+function initCharts(){
+  const names=CLIENTS.map(c=>c.name);const colors=['#4f8ef7','#ef4444','#22c55e','#f59e0b','#a855f7','#06b6d4','#f97316','#ec4899'];const opts={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#e8eaf0',font:{size:11}}}}};
+  if(document.getElementById('ch-bp'))activeCharts.bp=new Chart(document.getElementById('ch-bp'),{type:'bar',data:{labels:names,datasets:[{label:'Billed',data:names.map(n=>+cBilled(n).toFixed(2)),backgroundColor:'rgba(79,142,247,.7)',borderRadius:4},{label:'Paid',data:names.map(n=>+cPaid(n).toFixed(2)),backgroundColor:'rgba(34,197,94,.7)',borderRadius:4}]},options:{...opts,scales:{x:{ticks:{color:'#7b85a0',font:{size:9},maxRotation:45}},y:{ticks:{color:'#7b85a0',callback:v=>'$'+v}}}}});
+  const tp=PAYMENTS.reduce((a,p)=>a+p.net,0),tb=DELIVERIES.reduce((a,d)=>a+d.total,0);
+  if(document.getElementById('ch-st'))activeCharts.st=new Chart(document.getElementById('ch-st'),{type:'doughnut',data:{labels:['Received','Outstanding'],datasets:[{data:[+tp.toFixed(2),+(tb-tp).toFixed(2)],backgroundColor:['#22c55e','#ef4444'],borderWidth:0}]},options:opts});
+  const dm={};DELIVERIES.forEach(d=>{dm[d.client]=(dm[d.client]||0)+d.qty;});
+  if(document.getElementById('ch-pc'))activeCharts.pc=new Chart(document.getElementById('ch-pc'),{type:'bar',data:{labels:Object.keys(dm),datasets:[{data:Object.values(dm),backgroundColor:colors,borderRadius:4}]},options:{...opts,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#7b85a0',font:{size:9},maxRotation:45}},y:{ticks:{color:'#7b85a0'}}}}});
+}
+
+// CREDENTIALS
+function renderCredentials(){
+  const groups=[{l:'Owners',r:'owner'},{l:'Team',r:'team'},{l:'Partners',r:'partner'},{l:'Clients',r:'client'}];
+  return`<div class="ph"><div class="ph-top"><div class="pt">🔐 Credentials</div></div><div class="ph-actions"><button class="btn sm" onclick="openAddUser()">+ User</button></div></div>
+  ${groups.map(g=>`<div class="card"><div class="card-title">${g.l}</div><div class="tbl-wrap"><table><tr><th>Name</th><th>User</th><th>Pass</th><th></th></tr>
+  ${USERS.filter(u=>u.role===g.r).map(u=>`<tr><td>${u.name}</td><td><code style="background:var(--bg3);padding:2px 6px;border-radius:4px;font-size:11px">${u.u}</code></td><td><code style="background:var(--bg3);padding:2px 6px;border-radius:4px;font-size:11px">${u.p}</code></td><td><button class="btn xs ghost" onclick="openEditUser('${u.u}')">✏</button> <button class="btn xs danger" onclick="deleteUser('${u.u}')">🗑</button></td></tr>`).join('')}
+  </table></div></div>`).join('')}`;
+}
+function openAddUser(){document.getElementById('mu-editing').value='';document.getElementById('m-user-title').innerHTML='Add User <button class="close-btn" onclick="cm(\'m-user\')">✕</button>';['mu-name','mu-user','mu-pass'].forEach(id=>document.getElementById(id).value='');document.getElementById('mu-role').value='team';om('m-user');}
+function openEditUser(un){const u=USERS.find(x=>x.u===un);if(!u)return;document.getElementById('mu-editing').value=un;document.getElementById('m-user-title').innerHTML=`Edit — ${u.name} <button class="close-btn" onclick="cm('m-user')">✕</button>`;document.getElementById('mu-name').value=u.name;document.getElementById('mu-user').value=u.u;document.getElementById('mu-pass').value=u.p;document.getElementById('mu-role').value=u.role;om('m-user');}
+async function saveUser(){
+  const ed=document.getElementById('mu-editing').value,name=document.getElementById('mu-name').value.trim(),un=document.getElementById('mu-user').value.trim().toLowerCase(),pass=document.getElementById('mu-pass').value.trim(),role=document.getElementById('mu-role').value;
+  if(!name||!un||!pass){alert('All fields required.');return;}
+  if(ed){const u=USERS.find(x=>x.u===ed);if(u){u.name=name;u.u=un;u.p=pass;u.role=role;}}
+  else{if(USERS.find(x=>x.u===un)){alert('Username taken.');return;}USERS.push({u:un,p:pass,role,name,init:name.slice(0,2).toUpperCase()});}
+  setBtnLoading('save-user-btn',true,'');await saveAll();setBtnLoading('save-user-btn',false,'Save User');cm('m-user');nav('credentials');
+}
+async function deleteUser(un){if(!confirm('Delete user?'))return;const i=USERS.findIndex(x=>x.u===un);if(i>-1)USERS.splice(i,1);await saveAll();nav('credentials');}
+
+// PARTNER
+function renderPartnerHome(){
+  const mc2=CLIENTS.filter(c=>c.ref==='Michael');const mB=mc2.reduce((a,c)=>a+cBilled(c.name),0),mP=mc2.reduce((a,c)=>a+cPaid(c.name),0);
+  return`<div class="ph"><div class="ph-top"><div class="pt">🤝 Partner Overview</div></div></div>
+  <div class="alert critical">🚨 Mikael — ${$(cBilled('Mikael'))} unpaid. Your share at risk: <strong>${$(mShare(cBilled('Mikael')))}</strong></div>
+  <div class="alert warning">⚠️ IES — $127.50 outstanding. You owe ANV: $85.00</div>
+  <div class="kpi-grid"><div class="kpi"><div class="kpi-label">Your Clients Billed</div><div class="kpi-val">${$K(mB)}</div></div><div class="kpi green"><div class="kpi-label">Your Share Earned</div><div class="kpi-val">${$(mShare(mP))}</div></div><div class="kpi red"><div class="kpi-label">Your Share Pending</div><div class="kpi-val">${$(mShare(mB-mP))}</div></div><div class="kpi amber"><div class="kpi-label">IES Settlement</div><div class="kpi-val">$85.00</div></div></div>
+  <div class="card"><div class="card-title">Your Clients</div><div class="tbl-wrap"><table><tr><th>Client</th><th>Status</th><th>Billed</th><th>Paid</th><th>At Risk</th><th>Your Share</th></tr>
+  ${mc2.map(c=>{const b=cBilled(c.name),p=cPaid(c.name);return`<tr><td><strong>${c.name}</strong></td><td>${statusBadge(c.status)}</td><td>${$K(b)}</td><td class="text-green">${$(p)}</td><td class="text-red"><strong>${$(Math.max(0,b-p))}</strong></td><td class="text-purple"><strong>${$(mShare(p))}</strong></td></tr>`;}).join('')}
+  </table></div></div>
+  <div class="card"><div class="card-title">📄 Content per Page</div>${renderPageStats(null,mc2.map(c=>c.name))}</div>`;
+}
+function renderPartnerClients(){
+  const mc2=CLIENTS.filter(c=>c.ref==='Michael');
+  return`<div class="ph"><div class="ph-top"><div class="pt">👥 My Clients</div></div></div>
+  <div class="client-cards">${mc2.map(c=>{const b=cBilled(c.name),p=cPaid(c.name),bal=b-p;return`<div class="client-card" onclick="navPartnerClient('${c.id}')"><div class="cc-badge">${statusBadge(c.status)}</div><div class="cc-name">${c.name}</div><div class="cc-stat"><span class="text-muted">Billed</span><span>${$K(b)}</span></div><div class="cc-stat"><span class="text-muted">Paid</span><span class="text-green">${$(p)}</span></div><div class="cc-stat"><span class="text-muted">At Risk</span><span class="text-red">${$(Math.max(0,bal))}</span></div><div class="cc-stat"><span class="text-muted">Your Share</span><span class="text-purple">${$(mShare(p))}</span></div></div>`;}).join('')}</div>`;
+}
+function navPartnerClient(id){const c=clientById(id);if(!c)return;const wks=buildWeeks(c.name);const allPages=[...new Set(DELIVERIES.filter(d=>d.client===c.name).map(d=>d.page))];document.getElementById('mc').innerHTML=`<div class="back-btn" onclick="nav('partner-clients')">← Back</div><div class="ph"><div class="ph-top"><div class="pt">${c.name}</div></div></div><div class="kpi-grid"><div class="kpi"><div class="kpi-label">Billed</div><div class="kpi-val">${$K(cBilled(c.name))}</div></div><div class="kpi green"><div class="kpi-label">Paid</div><div class="kpi-val">${$(cPaid(c.name))}</div></div><div class="kpi red"><div class="kpi-label">At Risk</div><div class="kpi-val">${$(Math.max(0,cBal(c.name)))}</div></div><div class="kpi purple"><div class="kpi-label">Your Share</div><div class="kpi-val">${$(mShare(cPaid(c.name)))}</div></div></div><div class="card"><div class="card-title">📄 Content per Page</div>${renderPageStats(c.name,null)}</div><div class="card"><div class="card-title">Weekly Breakdown</div><div class="tbl-wrap"><table><tr><th>Week</th>${allPages.slice(0,5).map(p=>`<th>${p.substring(0,8)}</th>`).join('')}<th>Total</th></tr>${wks.slice(0,10).map(([k,w])=>`<tr><td style="font-size:11px;white-space:nowrap">${w.label}</td>${allPages.slice(0,5).map(p=>w.pages[p]?`<td><strong>${w.pages[p].qty}</strong></td>`:`<td>—</td>`).join('')}<td><strong>${w.qty}</strong></td></tr>`).join('')}</table></div></div>`;window.scrollTo(0,0);}
+
+// CLIENT SELF-VIEW
+function renderMyHome(){const n=CU.name,b=cBilled(n),p=cPaid(n),bal=b-p;return`<div class="ph"><div class="ph-top"><div><div class="pt">📋 My Dashboard</div><div class="ps">${n}</div></div></div></div><div class="kpi-grid"><div class="kpi"><div class="kpi-label">Billed</div><div class="kpi-val">${$(b)}</div></div><div class="kpi green"><div class="kpi-label">Paid</div><div class="kpi-val">${$(p)}</div></div><div class="kpi ${bal>0?'red':'green'}"><div class="kpi-label">Balance</div><div class="kpi-val">${$(bal)}</div></div><div class="kpi"><div class="kpi-label">Pieces</div><div class="kpi-val">${cPieces(n)}</div></div></div>${bal>0?`<div class="alert warning">💳 Outstanding: <strong>${$(bal)}</strong></div>`:'<div class="alert info">✅ All invoices settled!</div>'}<div class="card"><div class="card-title">📄 Content per Page</div>${renderPageStats(n,null)}</div><div class="card"><div class="card-title">Recent Deliveries</div><div class="tbl-wrap"><table><tr><th>Date</th><th>Page</th><th>Type</th><th>Qty</th></tr>${DELIVERIES.filter(d=>d.client===n).slice(-8).reverse().map(d=>`<tr><td>${d.date}</td><td>${d.page}</td><td><span class="badge blue">${d.type}</span></td><td>${d.qty}</td></tr>`).join('')}</table></div></div><button class="btn sm danger" onclick="omIssueFor('${n}')">⚠ Report Issue</button>`;}
+function renderMyDeliveries(){const n=CU.name,rows=DELIVERIES.filter(d=>d.client===n).slice().reverse();return`<div class="ph"><div class="ph-top"><div class="pt">📦 Deliveries</div></div></div><div class="card"><div class="tbl-wrap"><table><tr><th>Date</th><th>Page</th><th>Type</th><th>Qty</th><th>Total</th></tr>${rows.map(d=>`<tr><td>${d.date}</td><td>${d.page}</td><td><span class="badge blue">${d.type}</span></td><td>${d.qty}</td><td class="text-green">${$(d.total)}</td></tr>`).join('')}</table></div></div>`;}
+function renderMyWeekly(){const n=CU.name,wks=buildWeeks(n);const allPages=[...new Set(DELIVERIES.filter(d=>d.client===n).map(d=>d.page))].sort();return`<div class="ph"><div class="ph-top"><div class="pt">📅 Weekly View</div></div></div><div class="card"><div class="tbl-wrap"><table><tr><th>Week</th>${allPages.slice(0,5).map(p=>`<th>${p.substring(0,10)}</th>`).join('')}<th>Total</th><th>Value</th></tr>${wks.map(([k,w])=>`<tr><td style="font-size:11px;white-space:nowrap">${w.label}</td>${allPages.slice(0,5).map(p=>w.pages[p]?`<td><strong>${w.pages[p].qty}</strong></td>`:`<td>—</td>`).join('')}<td><strong>${w.qty}</strong></td><td class="text-green">${$(w.val)}</td></tr>`).join('')}</table></div></div>`;}
+function renderMyPayments(){const n=CU.name,pays=PAYMENTS.filter(p=>p.client===n),paid=pays.reduce((a,p)=>a+p.net,0),bal=cBal(n);return`<div class="ph"><div class="ph-top"><div class="pt">💳 My Payments</div></div></div><div class="kpi-grid"><div class="kpi green"><div class="kpi-label">Total Paid</div><div class="kpi-val">${$(paid)}</div></div><div class="kpi red"><div class="kpi-label">Balance Due</div><div class="kpi-val">${$(bal)}</div></div></div><div class="card"><div class="card-title">Payment History</div>${pays.length?`<div class="tbl-wrap"><table><tr><th>Date</th><th>Gross</th><th>Net</th><th>Notes</th></tr>${pays.map(p=>`<tr><td>${p.date}</td><td>${$(p.gross)}</td><td class="text-green"><strong>${$(p.net)}</strong></td><td class="text-muted">${p.notes}</td></tr>`).join('')}</table></div>`:'<div class="text-muted">No payments yet.</div>'}</div>${bal>0?`<div class="alert warning">💳 Outstanding: <strong>${$(bal)}</strong>. Please arrange payment.</div>`:''}`;}
+
+// MODAL HELPERS
+function om(id){document.getElementById(id).classList.add('open');}
+function cm(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>{o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});});
+
+// BOOT
+init();
+</script>
+</body>
+</html>
